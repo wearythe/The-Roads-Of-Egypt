@@ -1,10 +1,4 @@
-from pathlib import Path
-import zipfile, textwrap, os
-
-base = Path("/mnt/data/egypt-road-infrastructure-site")
-base.mkdir(exist_ok=True)
-
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -203,40 +197,4 @@ function saveReflection(){
 }
 </script>
 </body>
-</html>'''
-
-(base / "index.html").write_text(html, encoding="utf-8")
-
-readme = """# Roads / 2050 — Egypt Road Infrastructure ESD Project
-
-A responsive, single-page website for GitHub Pages.
-
-## Publish with GitHub Pages
-1. Create or open the repository where you want the site.
-2. Upload `index.html` to the repository root.
-3. Open **Settings → Pages**.
-4. Under Build and deployment, choose **Deploy from a branch**.
-5. Select `main` and `/ (root)`, then Save.
-6. Wait for GitHub Pages to publish the site.
-
-## Before submitting
-- Add one named local road/neighbourhood and a dated observation audit. The current site uses Greater Cairo as the broad local lens and does not invent a street-level audit.
-- Add each member's actual contribution in the Group section.
-- Add a short group process reflection if your group wants to expand the draft.
-- Check APA details and confirm the final statistics against the latest CAPMAS bulletin.
-- Replace or supplement the sample workshop materials with any images/screenshots your group creates, and credit every visual.
-- Confirm the lesson timing and target age with your group.
-
-## Notes
-The site uses CSS and JavaScript embedded in `index.html`; no build tools are required. Google Fonts are loaded from Google Fonts when online. All interactive controls are lightweight client-side elements.
-"""
-(base / "README.md").write_text(readme, encoding="utf-8")
-
-zip_path = Path("/mnt/data/roads-2050-website.zip")
-with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-    z.write(base / "index.html", "roads-2050-website/index.html")
-    z.write(base / "README.md", "roads-2050-website/README.md")
-
-print(f"Created website: {base / 'index.html'}")
-print(f"Created ZIP: {zip_path}")
-print(f"HTML size: {(base / 'index.html').stat().st_size:,} bytes")
+</html>
