@@ -1,0 +1,242 @@
+from pathlib import Path
+import zipfile, textwrap, os
+
+base = Path("/mnt/data/egypt-road-infrastructure-site")
+base.mkdir(exist_ok=True)
+
+html = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Roads for 2050 — an ESD futures-thinking project on road infrastructure in Egypt.">
+<title>Roads for 2050 | Egypt's Road Infrastructure</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--bg:#101312;--panel:#181e1b;--panel2:#202824;--ink:#f1f3ec;--muted:#aab5ab;--line:#344139;--lime:#c4f36b;--orange:#ff9b62;--blue:#8dc9ff;--max:1180px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;line-height:1.65}a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(var(--max),calc(100% - 44px));margin:auto}
+header{position:sticky;top:0;z-index:10;background:#101312eF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font:700 18px 'Space Grotesk';letter-spacing:-.5px}.brand span{color:var(--lime)}nav{display:flex;gap:22px;align-items:center}nav a{font:12px 'DM Mono';color:var(--muted);text-transform:uppercase;letter-spacing:.05em}nav a:hover{color:var(--lime);text-decoration:none}.menu{display:none;background:none;color:var(--ink);border:1px solid var(--line);padding:8px 12px}
+.hero{padding:92px 0 74px;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}.hero:after{content:"";position:absolute;width:520px;height:520px;border:1px solid #3b4a3e;border-radius:50%;right:-100px;top:-120px;box-shadow:0 0 0 45px #c4f36b08,0 0 0 90px #c4f36b06}.eyebrow{font:12px 'DM Mono';letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}h1,h2,h3{font-family:'Space Grotesk';line-height:1.08;letter-spacing:-.04em}h1{font-size:clamp(48px,8vw,100px);max-width:850px;margin:20px 0 24px}h1 em{font-style:normal;color:var(--lime)}.lead{font-size:19px;color:#c3cdc4;max-width:650px}.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:34px}.pill{border:1px solid var(--line);border-radius:30px;padding:7px 13px;color:var(--muted);font:11px 'DM Mono';text-transform:uppercase}.hero-bottom{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-top:64px}.hero-bottom p{max-width:450px;color:var(--muted);font-size:13px}.hero-index{font:12px 'DM Mono';color:var(--lime)}
+section{padding:82px 0;border-bottom:1px solid var(--line)}.section-head{display:flex;justify-content:space-between;align-items:end;gap:28px;margin-bottom:38px}.section-head h2{font-size:clamp(34px,5vw,58px);margin:10px 0 0}.section-head p{max-width:420px;color:var(--muted);margin:0}.kicker{font:11px 'DM Mono';letter-spacing:.14em;color:var(--lime);text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}.card h3{font-size:22px;margin:6px 0 12px}.card p{color:var(--muted);margin:0}.span4{grid-column:span 4}.span5{grid-column:span 5}.span6{grid-column:span 6}.span7{grid-column:span 7}.span8{grid-column:span 8}.span12{grid-column:span 12}.stat{font:600 clamp(34px,5vw,55px) 'Space Grotesk';color:var(--lime);letter-spacing:-.06em}.stat-label{font:11px 'DM Mono';color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.source-note{font-size:12px;color:#859187;margin-top:12px!important}.callout{border-left:3px solid var(--lime);padding:16px 20px;background:#c4f36b0b;color:#dce5da;border-radius:0 10px 10px 0}.tag{display:inline-block;color:var(--lime);font:10px 'DM Mono';letter-spacing:.1em;text-transform:uppercase;border:1px solid #526341;border-radius:20px;padding:4px 9px;margin-bottom:10px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}.quote{font:500 25px/1.35 'Space Grotesk';letter-spacing:-.025em}.muted{color:var(--muted)}.small{font-size:13px}.timeline{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}.time-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative}.time-card:before{content:"";height:3px;background:var(--lime);position:absolute;left:0;right:0;top:0;border-radius:12px 12px 0 0}.year{font:700 30px 'Space Grotesk';color:var(--lime)}.time-card h3{font-size:17px;margin:8px 0}.time-card p{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}th,td{text-align:left;padding:14px;border-bottom:1px solid var(--line);vertical-align:top}th{font:11px 'DM Mono';color:var(--lime);text-transform:uppercase;letter-spacing:.07em}td{color:#c6d0c7}td strong{color:var(--ink)}
+.future-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.future-tabs button,.activity button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:30px;padding:10px 16px;cursor:pointer;font:12px 'DM Mono'}.future-tabs button.active,.activity button:hover{background:var(--lime);color:#172014;border-color:var(--lime)}.future-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;min-height:190px}.future-panel h3{font-size:26px}.hidden{display:none}
+.lesson{margin:18px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.lesson summary{cursor:pointer;padding:22px 24px;display:flex;justify-content:space-between;gap:20px;align-items:center;list-style:none}.lesson summary::-webkit-details-marker{display:none}.lesson summary h3{margin:0;font-size:22px}.lesson summary span{font:11px 'DM Mono';color:var(--lime)}.lesson-body{padding:0 24px 24px}.activity-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.activity{background:var(--panel2);border-radius:10px;padding:17px}.activity h4{font:600 15px 'Space Grotesk';margin:0 0 8px}.activity p{font-size:13px;color:var(--muted);margin:0 0 12px}.activity .time{font:10px 'DM Mono';color:var(--lime);margin-bottom:8px}.exercise{background:#111713;border:1px dashed #62734f;border-radius:12px;padding:20px;margin-top:20px}.exercise label{display:block;font:11px 'DM Mono';color:var(--lime);margin:12px 0 6px}.exercise input,.exercise textarea,.exercise select{width:100%;background:#202824;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:11px;font:14px 'DM Sans'}.exercise textarea{min-height:80px}.exercise button{margin-top:12px;background:var(--lime);border:0;border-radius:25px;padding:10px 17px;font-weight:700;cursor:pointer}.output{margin-top:12px;color:var(--lime);font-size:13px}
+.sdg-row{display:flex;gap:14px;flex-wrap:wrap}.sdg{flex:1;min-width:180px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.sdg b{font:700 28px 'Space Grotesk';color:var(--lime)}.sdg h3{font-size:17px;margin:7px 0}.sdg p{font-size:13px;color:var(--muted)}
+.references li{margin:12px 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.references a{color:var(--lime)}footer{padding:35px 0;color:var(--muted);font:11px 'DM Mono';display:flex;justify-content:space-between;gap:20px}
+@media(max-width:850px){nav{display:none;position:absolute;top:72px;left:0;right:0;background:var(--bg);padding:20px;flex-direction:column;align-items:flex-start;border-bottom:1px solid var(--line)}nav.open{display:flex}.menu{display:block}.span4,.span5,.span6,.span7,.span8{grid-column:span 12}.timeline{grid-template-columns:repeat(2,1fr)}.activity-grid{grid-template-columns:1fr}.section-head{display:block}.section-head p{margin-top:18px}.hero-bottom{display:block}.hero-bottom p{margin-top:20px}}
+@media(max-width:520px){.wrap{width:min(100% - 28px,var(--max))}.hero{padding:65px 0 45px}section{padding:60px 0}.timeline{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}footer{display:block}footer span{display:block;margin:8px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="#top">ROADS<span>/</span>2050</a>
+<nav id="nav"><a href="#issue">The issue</a><a href="#futures">Futures</a><a href="#pathway">Pathway</a><a href="#learning">Learning lab</a><a href="#framework">Framework</a><a href="#sources">Sources</a></nav>
+<button class="menu" onclick="document.getElementById('nav').classList.toggle('open')">MENU</button>
+</div></header>
+<main id="top">
+<div class="hero"><div class="wrap">
+<div class="eyebrow">ESD GROUP PROJECT · EGYPT · 2026—2050</div>
+<h1>BUILD ROADS<br>THAT LAST.<br><em>DESIGN THE FUTURE.</em></h1>
+<p class="lead">What would it take for Egypt's roads to become safer, more reliable and easier to maintain—not just today, but for generations to come?</p>
+<div class="hero-meta"><span class="pill">Road infrastructure inadequacy</span><span class="pill">Futures thinking</span><span class="pill">Sustainable development</span></div>
+<div class="hero-bottom"><p>This project explores road infrastructure as a shared social, environmental and economic system. It moves from evidence about today's challenges to a preferred 2050 future—and works backwards to identify what can begin now.</p><div class="hero-index">GROUP PROJECT / 04<br>THE ROAD TO 2050 ↘</div></div>
+</div></div>
+
+<section id="issue"><div class="wrap">
+<div class="section-head"><div><div class="kicker">01 / Stage one</div><h2>The issue<br>beneath the journey.</h2></div><p>Road infrastructure is more than asphalt. It includes the quality, safety, accessibility, durability and maintenance of the systems people depend on every day.</p></div>
+<div class="grid">
+<div class="card span4"><div class="stat">84,553</div><div class="stat-label">Road accident injuries · Egypt, 2025</div><p class="source-note">Compared with 76,362 in 2024. CAPMAS figures reported in June 2026. (Ahram Online, 2026)</p></div>
+<div class="card span4"><div class="stat">5,829</div><div class="stat-label">Road accident deaths · Egypt, 2025</div><p class="source-note">Up from 5,260 in 2024. National statistics indicate a serious and continuing safety challenge. (Ahram Online, 2026)</p></div>
+<div class="card span4"><div class="stat">20%+</div><div class="stat-label">Of Egypt's population lives in Greater Cairo</div><p class="source-note">The World Bank describes congestion as a major quality-of-life and economic challenge for the metropolitan area. (World Bank, n.d.)</p></div>
+<div class="card span7"><span class="tag">What is happening?</span><h3>Growing demand meets a system that needs ongoing care.</h3><p>Egypt's roads support commuting, education, healthcare, deliveries and trade. When roads are poorly maintained, unsafe or difficult to navigate, the effects extend beyond drivers: pedestrians, cyclists, public-transport users, businesses and nearby residents are affected too. Congestion also wastes time and fuel, increases vehicle wear and contributes to harmful emissions.</p><p class="source-note">The accident figures show the scale of road harm, but do not mean infrastructure alone causes every crash. Road safety is shaped by road design, vehicle condition, speed, enforcement and user behaviour.</p></div>
+<div class="card span5"><span class="tag">Who is affected?</span><h3>Everyone who uses or lives beside the road.</h3><p>Pedestrians and children; drivers and passengers; cyclists and motorcyclists; commuters and public-transport users; people with disabilities and older adults; emergency services; road workers; local businesses and households.</p></div>
+<div class="card span6"><span class="tag">Why now?</span><h3>Urgency is not only about collapse.</h3><p>Even when a road remains technically usable, delayed maintenance can allow small defects to become expensive repairs. The group's concern is a “slow bleed”: gradual deterioration, rising demand and deferred maintenance can compound over time.</p></div>
+<div class="card span6"><span class="tag">The gap this project addresses</span><h3>From complaint to public learning and accountability.</h3><p>This project proposes a learning environment where young people investigate road conditions, understand the trade-offs behind maintenance, compare possible futures and communicate evidence-based priorities. It does not replace engineering inspections or official road audits.</p></div>
+</div>
+<div class="callout" style="margin-top:18px"><strong>Local focus:</strong> Greater Cairo is used as the local community lens because of its scale and congestion challenges. Before submission, the group should add one named neighbourhood or road corridor and a short, dated observation/audit from that location. National statistics alone cannot establish the condition of a specific street.</div>
+</div></section>
+
+<section id="futures"><div class="wrap">
+<div class="section-head"><div><div class="kicker">02 / Stage two</div><h2>Three ways<br>the future could unfold.</h2></div><p>Futures thinking does not claim to predict one fixed outcome. It makes assumptions visible, explores alternatives and helps a community choose a direction.</p></div>
+<div class="two-col">
+<div class="card"><span class="tag">Reveal / Our assumption</span><p class="quote">“We assume that the roads will continue to deteriorate, and it comes from our own experiences driving and being on the road.”</p><p class="source-note">Group FLL template, page 3.</p></div>
+<div class="card"><span class="tag">Probable future / If current pressures continue</span><h3>Demand keeps rising; maintenance struggles to keep pace.</h3><p>The group expects Egypt's road infrastructure to struggle with increased demand as population and urbanisation continue. This is a conditional scenario, not a certainty: it is plausible if maintenance, planning and investment do not keep pace with use.</p><p class="source-note">Evidence: CAPMAS road injury and fatality trends; WHO road-safety profile; World Bank analysis of Greater Cairo congestion.</p></div>
+</div>
+<h3 style="font-size:26px;margin:38px 0 10px">Reframe: what if our assumption is false?</h3>
+<p class="muted">The group considered futures in which roads are maintained more effectively, use changes, or better materials and funding alter the trajectory.</p>
+<div class="future-tabs">
+<button class="active" onclick="showFuture('a',this)">Possible future A</button>
+<button onclick="showFuture('b',this)">Possible future B</button>
+<button onclick="showFuture('c',this)">Preferred future</button>
+</div>
+<div class="future-panel" id="future-a"><span class="tag">Alternative / Materials</span><h3>Short-life, low-cost asphalt is phased out.</h3><p>Roads are built or resurfaced with durable, responsibly sourced materials that meet modern standards. Roads may last longer and need fewer disruptive repairs. Egyptian asphalt producers and construction companies would need to adapt their products, skills and business models.</p></div>
+<div class="future-panel hidden" id="future-b"><span class="tag">Alternative / Funding</span><h3>Economic constraints are eased through planned investment.</h3><p>More predictable maintenance budgets allow scheduled repairs rather than waiting for visible failure. Road quality could improve, but workers and public-sector teams would face greater implementation demands. Funding choices must be transparent and fair to people who rely on roads differently.</p></div>
+<div class="future-panel hidden" id="future-c"><span class="tag">Preferred future / 2050</span><h3>Supported road infrastructure, designed to last.</h3><p>By 2050, roads function reliably and at their intended capacity. Maintenance is routine rather than crisis-driven. People experience safer journeys, fewer road defects and better commutes; they can walk and cycle more comfortably and reach services and institutions more easily.</p><p><strong>Why this future?</strong> The group prefers infrastructure that is durable, future-proofed and easy to rejuvenate through planned maintenance.</p></div>
+<div class="grid" style="margin-top:16px">
+<div class="card span6"><span class="tag">What people see</span><h3>Visible change</h3><p>Safer road surfaces, clear crossings and maintained pedestrian routes. Publicly available maintenance schedules and progress reports.</p></div>
+<div class="card span6"><span class="tag">What people do and feel</span><h3>Everyday confidence</h3><p>People walk and cycle around neighbourhoods, commute with fewer disruptions and feel that road spending is visible and accountable.</p></div>
+</div>
+<div class="callout" style="margin-top:16px"><strong>Reframe changes the destination:</strong> if roads are not inevitably destined to collapse, the goal is not simply to prevent collapse. It becomes maintaining adequate roads, improving their performance and ensuring that they remain functional over time.</div>
+</div></section>
+
+<section id="pathway"><div class="wrap">
+<div class="section-head"><div><div class="kicker">03 / Backcasting</div><h2>Start in 2050.<br>Work backwards.</h2></div><p>Backcasting begins with the preferred future and identifies the conditions that must be created to reach it. These are the group's proposed milestones, not confirmed government commitments.</p></div>
+<div class="timeline">
+<div class="time-card"><div class="year">2050</div><h3>Reliable roads as the norm</h3><p>Roads function at full intended capacity. Maintenance is regular and preventive, not dependent on failure.</p></div>
+<div class="time-card"><div class="year">2040</div><h3>Durable materials become standard</h3><p>Short-life materials are phased out in favour of long-term, sustainably sourced materials that meet modern road standards.</p></div>
+<div class="time-card"><div class="year">2030</div><h3>Predictable maintenance funding</h3><p>A transparent funding mechanism supports scheduled maintenance. Public communication explains costs, priorities and outcomes.</p></div>
+<div class="time-card"><div class="year">2026</div><h3>Measure before deciding</h3><p>Begin a transparent road-quality audit and public cost-comparison tracker. Improve road data so future plans are evidence-based.</p></div>
+</div>
+<div class="grid" style="margin-top:20px">
+<div class="card span7"><span class="tag">First step / Now</span><h3>Make road condition and spending visible.</h3><p>Launch a transparent road-quality audit and public cost-comparison tracker. It should identify repair and maintenance needs, show how priorities are chosen and make the case for action understandable to the public.</p></div>
+<div class="card span5"><span class="tag">Biggest obstacle</span><h3>Financing and public acceptance.</h3><p>People may resist new financial requirements, especially if they feel they do not benefit directly. Respond with visible upgrades, published costs, clear explanations and evidence of how funding reduces pressure on infrastructure.</p></div>
+</div>
+<h3 style="margin-top:35px">Rethink: what changed?</h3>
+<p class="muted">The group moved from expecting inevitable deterioration to recognising that deteriorated roads may be recoverable through adequate, properly planned maintenance and supported infrastructure programmes. The pathway therefore prioritises data, maintenance planning and transparent financing—not only emergency reconstruction.</p>
+<table><thead><tr><th>Backcasting step</th><th>What must be true</th><th>Target year</th></tr></thead><tbody>
+<tr><td><strong>Preferred future</strong></td><td>Roads function reliably; maintenance is routine and preventive.</td><td>2050</td></tr>
+<tr><td><strong>Step 3</strong></td><td>Durable, sustainably sourced materials meet modern standards.</td><td>2040</td></tr>
+<tr><td><strong>Step 2</strong></td><td>Predictable maintenance funding and public understanding support the transition.</td><td>2030</td></tr>
+<tr><td><strong>First step</strong></td><td>Road-quality audit, public cost tracker and better road-condition data.</td><td>2026</td></tr>
+</tbody></table>
+</div></section>
+
+<section id="learning"><div class="wrap">
+<div class="section-head"><div><div class="kicker">04 / Stage three</div><h2>The road futures<br>learning lab.</h2></div><p>A proposed non-formal learning programme for secondary-school learners. Three connected lessons move from observing the issue, to imagining alternatives, to designing a community response.</p></div>
+<div class="grid">
+<div class="card span4"><span class="tag">Setting</span><h3>Community workshop</h3><p>Non-formal, three sessions of approximately 60 minutes each. Facilitated in a school club, youth centre or community learning space.</p></div>
+<div class="card span4"><span class="tag">Target audience</span><h3>Ages 15–18</h3><p>Secondary-school learners in Greater Cairo. Activities can be adapted for younger or older learners.</p></div>
+<div class="card span4"><span class="tag">Programme aim</span><h3>From evidence to agency</h3><p>Help learners investigate road infrastructure, understand sustainability trade-offs and propose practical steps towards safer, more reliable streets.</p></div>
+</div>
+<div class="card" style="margin-top:16px"><h3>Learning objectives</h3><p>By the end of the programme, learners will be able to: (1) interpret local road observations and published data; (2) explain social, economic and environmental effects of road infrastructure; (3) identify an assumption and construct alternative futures; (4) work backwards from a preferred future; and (5) present a feasible, evidence-informed road improvement proposal.</p></div>
+
+<details class="lesson" open><summary><h3>Lesson 01 — Read the road</h3><span>60 MIN · INVESTIGATE</span></summary><div class="lesson-body"><p class="muted">Objective: identify road-infrastructure features and explain who is affected by them. Facilitator note: use a safe, accessible observation point or photographs; do not ask learners to stand in traffic or enter roadways.</p><div class="activity-grid">
+<div class="activity"><div class="time">15 MIN · ACTIVITY 1</div><h4>Road-user map</h4><p>In groups, learners map who uses a selected street: pedestrians, children, cyclists, drivers, public transport users, delivery workers and people with disabilities. They mark possible barriers and safety concerns.</p><p><b>Materials:</b> printed map or street photo, sticky notes, markers.</p></div>
+<div class="activity"><div class="time">20 MIN · ACTIVITY 2</div><h4>Evidence detectives</h4><p>Learners examine CAPMAS and WHO statistics. They distinguish injuries from deaths, compare years and discuss what the figures can—and cannot—tell us about infrastructure.</p><p><b>Materials:</b> printed data cards, calculator, highlighters.</p></div>
+<div class="activity"><div class="time">25 MIN · ACTIVITY 3</div><h4>Street condition audit</h4><p>Using photographs or a supervised safe observation, learners score surface condition, crossing visibility, sidewalk continuity, lighting and accessibility. They record evidence rather than assumptions.</p><p><b>Materials:</b> audit sheet, camera/tablet, clipboard.</p></div>
+</div></div></details>
+<details class="lesson"><summary><h3>Lesson 02 — Imagine what comes next</h3><span>60 MIN · FUTURES THINKING</span></summary><div class="lesson-body"><p class="muted">Objective: use Reveal, Reframe and Rethink to compare probable, possible and preferred futures. Facilitator note: make clear that scenarios are not predictions; learners should explain the assumptions behind them.</p><div class="activity-grid">
+<div class="activity"><div class="time">15 MIN · ACTIVITY 1</div><h4>Reveal the assumption</h4><p>Learners complete: “By 2050, I expect our roads will…” They share the reasons behind their expectation and identify what they may be taking for granted.</p><p><b>Materials:</b> sticky notes, board, markers.</p></div>
+<div class="activity"><div class="time">20 MIN · ACTIVITY 2</div><h4>Reframe the future</h4><p>Groups flip one assumption. What if roads do not inevitably deteriorate? What if maintenance is prioritised, travel patterns change or durable materials become affordable? They describe two different possible futures and who benefits or loses.</p><p><b>Materials:</b> scenario cards, worksheet.</p></div>
+<div class="activity"><div class="time">25 MIN · ACTIVITY 3</div><h4>Choose a preferred 2050</h4><p>Each group describes what people would see, do and feel in its preferred future. Learners identify whose interests are served and who might be excluded.</p><p><b>Materials:</b> large paper, drawing tools, SDG cards.</p></div>
+</div></div></details>
+<details class="lesson"><summary><h3>Lesson 03 — Build the pathway</h3><span>60 MIN · DESIGN & COMMUNICATE</span></summary><div class="lesson-body"><p class="muted">Objective: create a realistic backcasting pathway and communicate an improvement proposal. Facilitator note: encourage learners to consider cost, maintenance, accessibility and environmental impacts—not only new construction.</p><div class="activity-grid">
+<div class="activity"><div class="time">20 MIN · ACTIVITY 1</div><h4>Backcast the route</h4><p>Starting with their preferred 2050, learners work backwards to 2040, 2030 and today. At each stage they identify what must be true, who is responsible and what evidence would show progress.</p><p><b>Materials:</b> timeline template, sticky notes.</p></div>
+<div class="activity"><div class="time">20 MIN · ACTIVITY 2</div><h4>Design a road solution</h4><p>Teams create a simple model, annotated street redesign or maintenance proposal. They compare durable materials, safe crossings, drainage, shade, accessibility and lifecycle costs.</p><p><b>Materials:</b> recycled cardboard, rulers, markers, calculator or spreadsheet.</p></div>
+<div class="activity"><div class="time">20 MIN · ACTIVITY 3</div><h4>Pitch and peer review</h4><p>Teams present their proposal in three minutes, cite their evidence and receive feedback: what is practical, who benefits, what might be missing and how success could be measured.</p><p><b>Materials:</b> poster/slides, peer-feedback sheet.</p></div>
+</div></div></details>
+<div class="card" style="margin-top:20px"><span class="tag">Try the futures activity</span><h3>Flip an assumption.</h3><p class="muted">Write an expectation about roads in 2050, then imagine that it is false. What different future becomes possible?</p>
+<div class="exercise"><label for="assumption">OUR ASSUMPTION</label><textarea id="assumption" placeholder="We assume that by 2050..."></textarea><label for="opposite">WHAT IF IT IS FALSE?</label><textarea id="opposite" placeholder="If this assumption is false, then..."></textarea><label for="impact">WHO WOULD BE AFFECTED?</label><input id="impact" placeholder="For example: pedestrians, commuters, local businesses..."><button onclick="saveReflection()">Save my reflection</button><div class="output" id="reflectionOutput" aria-live="polite"></div></div>
+</div>
+</div></section>
+
+<section id="framework"><div class="wrap">
+<div class="section-head"><div><div class="kicker">05 / Connections</div><h2>One issue.<br>Connected disciplines.</h2></div><p>The learning environment connects the three ESD dimensions, STE²AM, 21st-century skills and globalisation across all three lessons.</p></div>
+<h3 style="font-size:25px">Sustainable Development Goals</h3>
+<div class="sdg-row" style="margin:20px 0 34px">
+<div class="sdg"><b>03</b><h3>Good health and well-being</h3><p>Safer roads help reduce road-traffic deaths and injuries. Relevant to SDG target 3.6.</p></div>
+<div class="sdg"><b>09</b><h3>Industry, innovation and infrastructure</h3><p>Promotes reliable, resilient and sustainable infrastructure, including equitable access. Relevant to target 9.1.</p></div>
+<div class="sdg"><b>11</b><h3>Sustainable cities and communities</h3><p>Supports safer, accessible and sustainable transport for all, with attention to vulnerable road users. Relevant to target 11.2.</p></div>
+</div>
+<div class="grid">
+<div class="card span4"><span class="tag">ESD dimensions</span><h3>Social</h3><p>Safety, accessibility, inclusive mobility and access to schools, hospitals and jobs.</p></div>
+<div class="card span4"><span class="tag">ESD dimensions</span><h3>Economic</h3><p>Maintenance budgets, lifecycle costs, commuting time, vehicle damage and reliable movement of goods.</p></div>
+<div class="card span4"><span class="tag">ESD dimensions</span><h3>Environmental</h3><p>Fuel consumption, emissions, material sourcing, drainage and the environmental cost of repeated reconstruction.</p></div>
+<div class="card span6"><span class="tag">STE²AM</span><h3>Science & Technology</h3><p><strong>Science:</strong> material durability, friction, weathering, drainage and emissions. <strong>Technology:</strong> digital maps, data visualisation, cameras and spreadsheets to record and analyse road conditions.</p></div>
+<div class="card span6"><span class="tag">STE²AM</span><h3>Engineering & Mathematics</h3><p><strong>Engineering:</strong> road design, maintenance schedules, accessible crossings and material selection. <strong>Mathematics:</strong> interpreting accident rates, comparing costs, measuring conditions and building timelines.</p></div>
+<div class="card span6"><span class="tag">STE²AM</span><h3>ESD & Arts</h3><p><strong>ESD:</strong> connects infrastructure choices to fairness, long-term impacts and the SDGs. <strong>Arts:</strong> visual storytelling, maps, posters, models and scenario design help learners communicate possible futures.</p></div>
+<div class="card span6"><span class="tag">21st-century skills</span><h3>Skills learners practise</h3><p>Critical thinking, creativity, collaboration, communication, information and data literacy, systems thinking, problem-solving and civic participation.</p></div>
+<div class="card span12"><span class="tag">Globalisation</span><h3>Local streets are connected to global systems.</h3><p>Road materials, engineering standards, vehicle supply chains, fuel markets, climate impacts and sustainable-development targets cross national borders. Learners compare local road priorities with international road-safety and infrastructure frameworks while recognising that solutions must fit local needs, budgets and communities.</p></div>
+</div>
+<h3 style="font-size:25px;margin-top:34px">How the connections appear across the lessons</h3>
+<table><thead><tr><th>Area</th><th>Lesson 1 · Read the road</th><th>Lesson 2 · Imagine</th><th>Lesson 3 · Build</th></tr></thead><tbody>
+<tr><td><strong>ESD dimensions</strong></td><td>Identify who is affected and how.</td><td>Compare who benefits or loses in each future.</td><td>Balance safety, cost and environmental impact.</td></tr>
+<tr><td><strong>STE²AM</strong></td><td>Observe, collect data and interpret statistics.</td><td>Create visual scenarios and challenge assumptions.</td><td>Model solutions, calculate costs and present designs.</td></tr>
+<tr><td><strong>21st-century skills</strong></td><td>Evidence literacy and critical thinking.</td><td>Creativity, perspective-taking and collaboration.</td><td>Problem-solving, communication and peer review.</td></tr>
+<tr><td><strong>Globalisation</strong></td><td>Connect local road safety to SDG indicators.</td><td>Compare local futures with global sustainability goals.</td><td>Consider international standards and locally suitable materials.</td></tr>
+</tbody></table>
+</div></section>
+
+<section id="team"><div class="wrap">
+<div class="section-head"><div><div class="kicker">06 / The group</div><h2>Five perspectives.<br>One shared direction.</h2></div><p>Group members and contribution record.</p></div>
+<div class="grid">
+<div class="card span4"><h3>Mohammed Gad</h3><p>Group member · Contribution details to be added by the group.</p></div>
+<div class="card span4"><h3>Yousif Samir</h3><p>Group member · Contribution details to be added by the group.</p></div>
+<div class="card span4"><h3>Maria Emad</h3><p>Group member · Contribution details to be added by the group.</p></div>
+<div class="card span6"><h3>Mostafa Hassan</h3><p>Group member · Contribution details to be added by the group.</p></div>
+<div class="card span6"><h3>Jomana Gamal</h3><p>Group member · Contribution details to be added by the group.</p></div>
+<div class="card span12"><span class="tag">Group reflection</span><h3>What we learned from futures thinking</h3><p>Our thinking shifted from assuming that road deterioration is inevitable to recognising the role of maintenance, planning, material choices and transparent funding. The process helped us see that the future is not simply an extension of present conditions: assumptions can be challenged, and different choices can create different outcomes.</p><p class="source-note">Before submission, add each member's actual contribution and a short reflection on how the group worked together. These details were not included in the uploaded FLL template.</p></div>
+</div>
+</div></section>
+
+<section id="sources"><div class="wrap">
+<div class="section-head"><div><div class="kicker">07 / References</div><h2>Evidence &<br>further reading.</h2></div><p>APA-style references for the evidence and frameworks used on this website. Access dates and page details should be checked before final submission.</p></div>
+<ol class="references">
+<li>Central Agency for Public Mobilization and Statistics. (2025). <i>Annual bulletin of vehicles and trains’ accidents year 2024.</i> <a href="https://censusinfo.capmas.gov.eg/metadata-en-v4.2/index.php/catalog/749" target="_blank" rel="noopener">CAPMAS data catalogue</a>.</li>
+<li>Central Agency for Public Mobilization and Statistics. (2025). <i>Table 3: Death and infected rate in road accidents (injured or deceased / 100 thousand inhabitants) during the period (2020–2024).</i> <a href="https://censusinfo.capmas.gov.eg/metadata-ar-v4.2/index.php/catalog/1913/download/6883" target="_blank" rel="noopener">CAPMAS statistical table</a>.</li>
+<li>World Health Organization. (2023). <i>Global status report on road safety 2023: Egypt.</i> <a href="https://cdn.who.int/media/docs/default-source/country-profiles/road-safety/road-safety-2023-egy.pdf" target="_blank" rel="noopener">WHO country profile (PDF)</a>.</li>
+<li>World Health Organization. (2024, April 30). <i>Road safety Egypt 2023 country profile.</i> <a href="https://www.who.int/publications/m/item/road-safety-egy-2023-country-profile" target="_blank" rel="noopener">WHO publication page</a>.</li>
+<li>World Bank. (n.d.). <i>Cairo Traffic Congestion study—Executive note.</i> <a href="https://www.worldbank.org/en/country/egypt/publication/cairo-traffic-congestion-study-executive-note" target="_blank" rel="noopener">World Bank</a>.</li>
+<li>Ahram Online. (2026, June 25). <i>Road accident deaths in Egypt rise 10.8% to 5,829 in 2025: CAPMAS.</i> <a href="https://english.ahram.org.eg/NewsContentP/1/571613/Egypt/Road-accident-deaths-in-Egypt-rise--to-%2C-in--CAPMA.aspx" target="_blank" rel="noopener">Ahram Online</a>.</li>
+<li>United Nations Statistics Division. (n.d.). <i>SDG indicators: Global indicator framework metadata.</i> <a href="https://unstats.un.org/sdgs/metadata/" target="_blank" rel="noopener">UN SDG Indicators</a>.</li>
+<li>United Nations Department of Economic and Social Affairs. (n.d.). <i>Goal 9: Build resilient infrastructure, promote inclusive and sustainable industrialization and foster innovation.</i> <a href="https://sdgs.un.org/goals/goal9" target="_blank" rel="noopener">United Nations SDGs</a>.</li>
+</ol>
+<div class="callout"><strong>Research limitation:</strong> National crash data cannot isolate the share of accidents caused by road design or maintenance. The World Bank congestion study provides a Greater Cairo context, but the group still needs a small local road audit to support claims about a specific neighbourhood or corridor. The 2050 scenarios and milestones are group proposals, not forecasts or official policy targets.</div>
+</div></section>
+</main>
+<footer class="wrap"><span>ROADS / 2050 — ESD GROUP PROJECT</span><span>DESIGNED FOR LEARNING · BUILT FOR THE FUTURE</span></footer>
+<script>
+function showFuture(id,btn){
+ document.querySelectorAll('.future-panel').forEach(p=>p.classList.add('hidden'));
+ document.getElementById('future-'+id).classList.remove('hidden');
+ document.querySelectorAll('.future-tabs button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+}
+function saveReflection(){
+ const a=document.getElementById('assumption').value.trim();
+ const b=document.getElementById('opposite').value.trim();
+ const c=document.getElementById('impact').value.trim();
+ const out=document.getElementById('reflectionOutput');
+ if(!a||!b){out.textContent='Add both your assumption and the alternative future first.';return;}
+ out.textContent='Reflection saved on this page: assumption challenged; alternative future imagined.'+(c?' Affected groups: '+c+'.':'');
+}
+</script>
+</body>
+</html>'''
+
+(base / "index.html").write_text(html, encoding="utf-8")
+
+readme = """# Roads / 2050 — Egypt Road Infrastructure ESD Project
+
+A responsive, single-page website for GitHub Pages.
+
+## Publish with GitHub Pages
+1. Create or open the repository where you want the site.
+2. Upload `index.html` to the repository root.
+3. Open **Settings → Pages**.
+4. Under Build and deployment, choose **Deploy from a branch**.
+5. Select `main` and `/ (root)`, then Save.
+6. Wait for GitHub Pages to publish the site.
+
+## Before submitting
+- Add one named local road/neighbourhood and a dated observation audit. The current site uses Greater Cairo as the broad local lens and does not invent a street-level audit.
+- Add each member's actual contribution in the Group section.
+- Add a short group process reflection if your group wants to expand the draft.
+- Check APA details and confirm the final statistics against the latest CAPMAS bulletin.
+- Replace or supplement the sample workshop materials with any images/screenshots your group creates, and credit every visual.
+- Confirm the lesson timing and target age with your group.
+
+## Notes
+The site uses CSS and JavaScript embedded in `index.html`; no build tools are required. Google Fonts are loaded from Google Fonts when online. All interactive controls are lightweight client-side elements.
+"""
+(base / "README.md").write_text(readme, encoding="utf-8")
+
+zip_path = Path("/mnt/data/roads-2050-website.zip")
+with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+    z.write(base / "index.html", "roads-2050-website/index.html")
+    z.write(base / "README.md", "roads-2050-website/README.md")
+
+print(f"Created website: {base / 'index.html'}")
+print(f"Created ZIP: {zip_path}")
+print(f"HTML size: {(base / 'index.html').stat().st_size:,} bytes")
